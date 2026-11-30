@@ -222,3 +222,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Projekt: store udleverede datafiler (afleveres i WISEflow-zip, ikke GitHub) ----
+*.csv
+*.wav
+

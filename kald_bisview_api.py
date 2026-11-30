@@ -34,9 +34,7 @@ print(resp.json().keys())
 headers = {
     "Authorization": f"Bearer {access_token}"
 }
-print("Client ID loaded:", client_id is not None)
-print("Client Secret loaded:", client_secret is not None)
-print("Signin token generated:", signin_token is not None)
+
 # %% endpoint1: Get single company
 response1 = requests.get(
     "https://apim-prd-bisview.azure-api.net/eaaa/companies/DK-11620094",
