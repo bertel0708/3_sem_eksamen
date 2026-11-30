@@ -1,0 +1,57 @@
+{
+    "id": "DK-11620094",
+    "name": "LEGO MEDARBEJDERNES JUBILÆUMSLEGAT1982",
+    "nationalRegistrationNumber": "11620094",
+    "business": {
+        "activities": {
+            "mainActivity": {
+                "code": "889910",
+                "description": "Støtteaktiviteter relateret til sygdomsbekæmpende, sociale og velgørende formål"
+            },
+            "subActivities": [],
+            "local": {
+                "mainActivity": {
+                    "code": "889910",
+                    "description": "Støtteaktiviteter relateret til sygdomsbekæmpende, sociale og velgørende formål"
+                },
+                "subActivities": []
+            }
+        },
+        "numberOfEmployees": {},
+        "numberOfOfficeEmployees": {
+            "code": "AB12",
+            "name": "xxx"
+        }
+    },
+    "registrationDate": "1901-01-01",
+    "country": {
+        "code": "DK",
+        "name": "Danmark"
+    },
+    "legalForm": {
+        "code": "90",
+        "name": "Fonde og andre selvejende instituti"
+    },
+    "postalAddress": {
+        "address": "Koldingvej 2",
+        "city": "Billund",
+        "co": "Kirkbi A/S",
+        "zipcode": "7190",
+        "country": {
+            "code": "DK",
+            "name": "Danmark"
+        },
+        "municipality": {
+            "code": "530",
+            "name": "BILLUND"
+        }
+    },
+    "status": {
+        "code": "0",
+        "name": "Aktiv"
+    },
+    "type": {
+        "code": "0",
+        "name": "Fonde og andre selvejende instituti"
+    }
+}
