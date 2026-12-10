@@ -1,24 +1,14 @@
 import pandas as pd
 import math
 import statistics as sts
-import csv
-from pathlib import Path
-
-""" **********Data Impotering********** """
-
-data = "3_sem_eksamen/Finance.csv"
-companiesinfo = "3_sem_eksamen/CompanyInfo.csv"
-
-
-df = pd.read_csv(data, dtype={"CVR" : str}, sep=",", encoding= "UTF-8-sig")
-info = pd.read_csv(companiesinfo, dtype={"CVRNo" : str}, sep=";", encoding="UTF-8-sig")
-
+from datetime import date, timedelta
 
 def henter(cvr, navn, df):      #Bruges til at hente data fra Finance filen, fordi den er i long form
     raekke = df[(df["CVR"] == cvr) & (df["LocalName"] == navn)]
     if len(raekke) == 0:
         return None
     return raekke["Value"].iloc[0]
+
 
 """ **********Branche Median Opslagstabel********** """
 
@@ -29,9 +19,6 @@ def lav_median_tabel(finance, info):
     tal["soliditet"] = tal["Value_EK"] / tal["Value_AS"] * 100
     tal = tal.merge(info[["CVRNo", "BrancheKode"]], left_on="CVR", right_on="CVRNo")
     return tal.groupby("BrancheKode")["soliditet"].median()
-
-median_tabel = lav_median_tabel(df, info)   # én gang, ved opstart
-
 
 
 """ **********Soliditetsgrad********** """
@@ -143,7 +130,7 @@ def branche_sammenligning(cvr, finance, info, median_tabel):
 
 """ **********Nøgletal i en********** """
 
-def nøgletal(cvr, df,info):
+def nøgletal(cvr, df,info, median_tabel):
     virksomhed = df[df["CVR"]== cvr]    #Finder virksomheden på CVR
 
     if len(virksomhed) == 0:            #Håndterer hvis virksomheden ikke findes
@@ -230,12 +217,40 @@ def point_kortfristet(kg):
     if kg >= 70:  return 1
     return 0
 
+""" **********Ændringer i bestyrelsen********** """
+
+def nye_bestyrelsesmedlemmer(roller):
+    #starter med at tjekke om vores lise af roller er uden værdier
+    if roller == None:
+        return None
+
+    #Sætter en grænse på dags dato og 3 år tilbage
+    graense = date.today() - timedelta(days=3 * 365)
+    nye_personer = set()                # set = samme person tælles kun én gang
+
+    for r in roller:
+        start = r.get("valid_from")
+        if not start:
+            continue                    # ingen dato: spring over
+
+        if date.fromisoformat(start[:10]) >= graense:
+            nye_personer.add(r.get("name"))    # <- ret til jeres felt for navn/person-id
+
+    return len(nye_personer)
 
 
+""" **********Score Ledelsesskift********** """
+
+def point_ledelsesskift(antal):
+    # 0-2 point. Mange nye i ledelsen kan være tegn på uro.
+    if antal is None: return 0          # kaldet fejlede: scoren virker stadig
+    if antal >= 4: return 2
+    if antal >= 2: return 1
+    return 0
 
 """ **********Risiko score********** """
 
-def risikoscore(n):
+def risikoscore(n, udskiftning_ledelse):
     # Lægger pointene fra alle nøgletal sammen til en score på 0-20
     # og giver en farve: grøn 0-4, gul 5-11, rød 12-20.
     detaljer = {
@@ -245,8 +260,9 @@ def risikoscore(n):
         "likviditet": point_likviditet(n["likviditetsgrad"], n["soliditetsgrad"], n["afkastningsgrad"]),
         "branche": point_branche(n["soliditetsgrad"], n["over/under branchemedian"]),
         "kortfristet gæld": point_kortfristet(n["kortfristet gæld"]),
+        "ledelsesskift": point_ledelsesskift(udskiftning_ledelse),
     }
-    score = sum(detaljer.values())
+    score = min(20, sum(detaljer.values()))      # loft ved 20
     farve = "grøn" if score <= 4 else "gul" if score <= 11 else "rød"
     return {"score": score, "farve": farve, "point": detaljer}
     
