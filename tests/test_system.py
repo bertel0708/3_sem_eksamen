@@ -1,5 +1,5 @@
 # test af vores system, som er bygget op nu.
-import service
+from app import service
 
 def vis(titel, cvr):
     print(f"\n=== {titel} ({cvr})")

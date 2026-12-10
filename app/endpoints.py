@@ -1,6 +1,6 @@
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
-import service
+from app import service
 
 
 #""""""Start applikationen""""""""

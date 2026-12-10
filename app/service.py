@@ -1,9 +1,9 @@
 # Limen mellem lagene: henter data, kalder beregninger og CVR-klienten.
 # Ved intet om HTTP, så den kan testes direkte.
 
-from data import df, info, median_tabel
-from Functions import nøgletal, risikoscore, nye_bestyrelsesmedlemmer
-from cliet_api import hent_roller        
+from app.data import df, info, median_tabel
+from app.beregninger import nøgletal, risikoscore, nye_bestyrelsesmedlemmer
+from app.cvr_klient import hent_roller       
 
 KNOCKOUT = ["UNDERKONKURS", "UNDERTVANGSOPLØSNING", "UNDERREKONSTRUKTION", "TVANGSOPLØST"]
 

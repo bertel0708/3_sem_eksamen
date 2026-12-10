@@ -1,19 +1,18 @@
-import base64
 import requests
 import os
 import json
 import time
+from pathlib import Path                     
 from dotenv import load_dotenv
-from pprint import PrettyPrinter, pprint
 
-# cvr_klient.py
 # Henter de nuværende roller (bestyrelse, direktion osv.) for et CVR fra danskcvrapi.dk.
-# Den henter KUN data. Optælling og point ligger i Functions.py.
+# Den henter KUN data. Optælling og point ligger i beregninger.py.
+
+CACHE_MAPPE = Path(__file__).parent.parent / "cache"     # NY: 3_sem_eksamen/cache
 
 def save_cache(data, filename):
-    os.makedirs("cache", exist_ok=True)
-
-    with open(f"cache/{filename}.json", "w", encoding="utf-8") as f:
+    os.makedirs(CACHE_MAPPE, exist_ok=True)                              
+    with open(CACHE_MAPPE / f"{filename}.json", "w", encoding="utf-8") as f:   
         json.dump(data, f, ensure_ascii=False, indent=4)
 
 load_dotenv()
