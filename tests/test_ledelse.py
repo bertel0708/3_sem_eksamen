@@ -1,9 +1,10 @@
 # test_ledelse.py
 import json
 from pathlib import Path
-from Functions import nye_bestyrelsesmedlemmer, point_ledelsesskift
+from app.beregninger import nye_bestyrelsesmedlemmer, point_ledelsesskift
 
-CACHE = Path(__file__).parent / "cache"
+
+CACHE = Path(__file__).parent.parent / "cache"
 
 for filnavn in ["roller_ao.json", "roller_stark.json"]:      # <- ret til jeres filnavne
     with open(CACHE / filnavn, encoding="utf-8") as f:
