@@ -4,7 +4,7 @@ from app import service
 
 
 #""""""Start applikationen""""""""
-#""uvicorn endpoints:app --reload""
+#""uvicorn app.endpoints:app --reload""
 #"""""""""""""""""""""""""""""""""
 
 
