@@ -1,26 +1,52 @@
-import pandas as pd
-import math
-import statistics as sts
-import csv
 from pathlib import Path
-from Functions import nøgletal, risikoscore
-
-data = "3_sem_eksamen/Finance.csv"
-companiesinfo = "3_sem_eksamen/CompanyInfo.csv"
+from fastapi import FastAPI, HTTPException
+import service
 
 
-df = pd.read_csv(data, dtype={"CVR" : str}, sep=",", encoding= "UTF-8-sig")
-info = pd.read_csv(companiesinfo, dtype={"CVRNo" : str}, sep=";", encoding="UTF-8-sig")
+#""""""Start applikationen""""""""
+#""uvicorn endpoints:app --reload""
+#"""""""""""""""""""""""""""""""""
 
 
-print(nøgletal("32948839", df, info))
-n = nøgletal("32948839", df, info)
-print(risikoscore(n))
+app = FastAPI(
+    title="BisView – leverandørrisiko",
+    description="Nøgletal og risikoscore for leverandører ud fra CVR-nummer",
+)
 
-print(nøgletal("40628398", df, info))
-n = nøgletal("40628398", df, info)
-print(risikoscore(n))
 
-print(nøgletal("33033044", df, info))
-n = nøgletal("33033044", df, info)
-print(risikoscore(n))
+def tjek_cvr(cvr: str):
+    # Fælles validering for begge endpoints
+    if not (cvr.isdigit() and len(cvr) == 8):
+        raise HTTPException(status_code=400, detail="CVR skal være 8 cifre")
+
+
+
+"""********** Endpoint 1 - Nøgletalberegning på CVR **********"""
+
+@app.get("/api/suppliers/{cvr}/kpis")
+def kpis(cvr: str):
+    # Definerer en funktion som henter og beregner vores kpi'er
+    # Første ting vi gør er at tjekke om cvr nummeret er inputtet som en 8 digit lang tal.
+    tjek_cvr(cvr)
+    #Derefter kører vi en try and except for at håndtere hvis kaldet skulle fejle. Vi kalder vores hent_kpis funktion fra vores service.py fil.
+    try:
+        return service.hent_kpis(cvr)
+    except ValueError as fejl:
+        raise HTTPException(status_code=404, detail=str(fejl))
+
+
+
+
+"""********** Endpoint 2 - Risikoscoreberegning på CVR **********"""
+
+
+@app.get("/api/suppliers/{cvr}/risk-score")
+def risk_score(cvr: str):
+    # Definerer en funktion som henter og beregner vores kpi'er
+    # Første ting vi gør er at tjekke om cvr nummeret er inputtet som en 8 digit lang tal.
+    tjek_cvr(cvr)
+    #Derefter kører vi en try and except for at håndtere hvis kaldet skulle fejle. Vi kalder vores hent_risikoscore funktion fra vores service.py fil.
+    try:
+        return service.hent_risikoscore(cvr)
+    except ValueError as fejl:
+        raise HTTPException(status_code=404, detail=str(fejl))
