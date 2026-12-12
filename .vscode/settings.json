@@ -1,0 +1,8 @@
+{
+    "appService.zipIgnorePattern": [".env",
+    ".venv{,/**}", 
+    ".git{,/**}", 
+    "__pycache__{,/**}", 
+    "cache{,/**}", 
+    "data/*.csv"]
+}
