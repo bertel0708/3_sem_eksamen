@@ -1,16 +1,29 @@
-from pathlib import Path
-from fastapi import FastAPI, HTTPException
+import os
+import secrets
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Depends, Security
+from fastapi.security import APIKeyHeader
 from app import service
 
 
-#""""""Start applikationen""""""""
+load_dotenv()
+API_NOEGLE = os.getenv("BC_API_KEY")
+noegle_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+def tjek_noegle(noegle: str = Security(noegle_header)):
+    # Afvis hvis serveren mangler en nøgle, eller kalderen sender en forkert
+    if not API_NOEGLE or not noegle or not secrets.compare_digest(noegle, API_NOEGLE):
+        raise HTTPException(status_code=401, detail="Manglende eller forkert API-nøgle")
+
+#""""""Start applikationen"""""""""""""
 #""uvicorn app.endpoints:app --reload""
-#"""""""""""""""""""""""""""""""""
+#""""""""""""""""""""""""""""""""""""""
 
 
 app = FastAPI(
     title="BisView – leverandørrisiko",
     description="Nøgletal og risikoscore for leverandører ud fra CVR-nummer",
+    dependencies=[Depends(tjek_noegle)],
 )
 
 

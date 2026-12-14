@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 from app.beregninger import lav_median_tabel
 
-MAPPE = Path(__file__).parent.parent / "data"
+MAPPE = Path(__file__).parent.parent / "data" / "slank"
 
 # Regnskabstal (long form: én række pr. CVR, felt og år)
 df = pd.read_csv(MAPPE / "Finance.csv", dtype={"CVR": str}, sep=",", encoding="UTF-8-sig")

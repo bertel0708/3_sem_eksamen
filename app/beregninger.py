@@ -95,6 +95,10 @@ def konkursrate(cvr,df):
         "UNDERTVANGSOPLØSNING", "TVANGSOPLØST",
         "UNDERREKONSTRUKTION"]
 
+    raekke = df[df["CVRNo"] == cvr]                         #Håndterer fejl, hvis ikke CVR nummeret findes, så de kan køre uden dette tal.
+    if len(raekke) == 0:
+        return None
+
     branche = df[df["CVRNo"] == cvr]["BrancheKode"].iloc[0]           #Henter branchekoden fra virksomhedens CVR nummer
     i_branchen = df[df["BrancheKode"] == branche]                   #Henter alle virksomheder indenfor samme branchekode
     problem = i_branchen[i_branchen["status"].isin(Problem_status)]     #Henter alle virksomheder i branchen der er under problem status
@@ -153,6 +157,7 @@ def point_egenkapital(sol, ekbf):
     # 0-5 point. Negativ egenkapital (soliditet under 0) giver flest point,
     # og jo mere negativ, jo flere. En lav positiv egenkapital
     # i forhold til bruttofortjenesten giver 1 point.
+    if sol is None: return 3
     if sol is not None and sol < -50: return 5
     if sol is not None and sol < -10: return 4
     if sol is not None and sol < 0:   return 3
@@ -164,7 +169,7 @@ def point_egenkapital(sol, ekbf):
 def point_underskud(afk):
     # 0-4 point ud fra afkastningsgraden (resultat i % af aktiverne).
     # Jo større underskuddet er i forhold til virksomhedens størrelse, jo flere point.
-    if afk is None: return 0
+    if afk is None: return 2
     if afk < -20: return 4
     if afk < -10: return 3
     if afk < -5:  return 2
@@ -175,7 +180,7 @@ def point_underskud(afk):
 """ **********Score Sol********** """
 def point_soliditet(sol):
     # 0-3 point. Lav soliditetsgrad betyder lille buffer mod tab.
-    if sol is None: return 0
+    if sol is None: return 2
     if sol < 10: return 3
     if sol < 20: return 2
     if sol < 30: return 1
@@ -187,12 +192,13 @@ def point_likviditet(lik, sol, afk):
     # 0-4 point. Få likvide midler i forhold til kortfristet gæld giver flest point.
     # Cash-pool-reglen: solide virksomheder med overskud får højst 1 point,
     # fordi koncernselskaber ofte har pengene i en fælles koncernkasse.
-    if lik is None or lik < 5: p = 4
+    if lik is None: p = 3
+    elif lik < 5: p = 4
     elif lik < 10: p = 3
     elif lik < 25: p = 2
     elif lik < 50: p = 1
     else: p = 0
-    if sol is not None and sol >= 30 and afk is not None and afk >= 0:
+    if sol is not None and sol >= 30 and afk is not None and afk > 0:
         p = min(p, 1)
     return p
 
@@ -201,7 +207,7 @@ def point_likviditet(lik, sol, afk):
 def point_branche(sol, diff):
     # 0-2 point. Soliditet under halvdelen af branchens median giver 2 point,
     # og soliditet under medianen giver 1 point. diff = soliditet minus median.
-    if sol is None or diff is None: return 0
+    if sol is None or diff is None: return 1
     median = sol - diff
     if sol < median / 2: return 2
     if diff < 0: return 1
@@ -212,7 +218,7 @@ def point_branche(sol, diff):
 def point_kortfristet(kg):
     # 0-2 point. Kortfristet gæld i % af aktiverne. Høj kortfristet gæld
     # betyder, at meget skal betales snart.
-    if kg is None: return 0
+    if kg is None: return 1
     if kg >= 100: return 2
     if kg >= 70:  return 1
     return 0
